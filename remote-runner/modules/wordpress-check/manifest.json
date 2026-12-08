@@ -1,0 +1,30 @@
+{
+  "id": "wordpress-check",
+  "name": "WordPress Audit Check",
+  "description": "Merged from wordpress-eol-check, wp-rest-email-check, wp-xmlrpc-pingback-check. Three read-only probes: (1) generator/asset-ver fingerprint flagging WordPress 5.x EOL, (2) unauthenticated /wp-json/wp/v2/users email disclosure (CVE-2023-5561 family), (3) XML-RPC system.listMethods reporting pingback.pingback exposure. One module, three independent sub-verdicts.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the WordPress site (e.g. https://example.com/)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

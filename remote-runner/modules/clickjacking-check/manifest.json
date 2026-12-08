@@ -1,0 +1,30 @@
+{
+  "id": "clickjacking-check",
+  "name": "Clickjacking Check",
+  "description": "Evaluates clickjacking exposure via X-Frame-Options and CSP frame-ancestors, and skips non-HTML payloads that cannot be framed.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL (e.g. https://example.com)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

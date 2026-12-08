@@ -1,0 +1,146 @@
+{
+  "id": "api-token-binding-check",
+  "name": "API Token Binding & Single-Use Review",
+  "description": "Checks the claims a launch token is bound to: replay of the same token, a token used for another principal, a mutated channel, a mutated token, case/whitespace variants, and a small concurrent burst on one token. Each control reports PASS when it holds, so the module documents positive assurance as well as failures.",
+  "category": "API",
+  "language": "python",
+  "entry": "scanner.py",
+  "requires_strict_approval": true,
+  "parameters": [
+    {
+      "name": "max_requests",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Hard request budget for the run (default 30)"
+    },
+    {
+      "name": "headers",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Static headers sent with every request, as JSON, e.g. {\"X-Api-Key\":\"...\"}"
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the application under test"
+    },
+    {
+      "name": "issuer_path",
+      "type": "string",
+      "required": true,
+      "flag": true,
+      "description": "Path that mints the token"
+    },
+    {
+      "name": "launch_path",
+      "type": "string",
+      "required": true,
+      "flag": true,
+      "description": "Path that consumes the token and starts a session"
+    },
+    {
+      "name": "identifier",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Principal identifier to test (default: test-user-0001)"
+    },
+    {
+      "name": "identifier_other",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Second principal for the cross-principal check"
+    },
+    {
+      "name": "id_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the principal identifier (default: userId)"
+    },
+    {
+      "name": "token_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the token (default: tokenId)"
+    },
+    {
+      "name": "channel_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the channel (default: channelId)"
+    },
+    {
+      "name": "channel",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Channel value used for the launch; enables the channel-binding check"
+    },
+    {
+      "name": "session_cookie",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Name of the session cookie issued by the launch (default: session)"
+    },
+    {
+      "name": "body_format",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Issuer body format: json or form (default: json)"
+    },
+    {
+      "name": "parallel",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Simultaneous launches for the race check (2-6, default 4)"
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.1)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 10)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ],
+  "references": {
+    "owasp_api_top10_2023": [
+      "API1:2023",
+      "API2:2023",
+      "API5:2023"
+    ],
+    "asvs_4_0_3_l2": [
+      "3.3.2",
+      "3.5.2",
+      "3.7.1"
+    ],
+    "wstg_v42": [
+      "ATHN-05",
+      "SESS-05"
+    ],
+    "cvss_v31": "High"
+  }
+}

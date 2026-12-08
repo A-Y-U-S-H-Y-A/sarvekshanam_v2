@@ -1,0 +1,37 @@
+{
+  "id": "security-headers-check",
+  "name": "Security Response Headers Check",
+  "description": "Audits required security response headers (X-Frame-Options, X-Content-Type-Options, CSP, Referrer-Policy, plus Strict-Transport-Security on HTTPS) with retry/backoff for rate-limited or blocked responses.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL, host or host:port"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "retries",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Retries on 429/503 or connection failure (default 2)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

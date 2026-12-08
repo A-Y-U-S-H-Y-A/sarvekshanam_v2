@@ -1,0 +1,138 @@
+{
+  "id": "api-token-issuance-check",
+  "name": "API Token Issuance Review",
+  "description": "Reviews the endpoint that mints a one-time token: whether a caller identity is required, whether tokens are unique and unpredictable, whether the principal identifier is validated, and optionally whether an unused token outlives the documented lifetime. Reports both confirmed-good and confirmed-bad outcomes.",
+  "category": "API",
+  "language": "python",
+  "entry": "scanner.py",
+  "requires_strict_approval": false,
+  "parameters": [
+    {
+      "name": "max_requests",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Hard request budget for the run (default 30)"
+    },
+    {
+      "name": "headers",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Static headers sent with every request, as JSON, e.g. {\"X-Api-Key\":\"...\"}"
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the application under test (e.g. https://app.example.test)"
+    },
+    {
+      "name": "issuer_path",
+      "type": "string",
+      "required": true,
+      "flag": true,
+      "description": "Path that mints the token (e.g. /auth/token)"
+    },
+    {
+      "name": "id_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "JSON/form field that carries the principal identifier (default: userId)"
+    },
+    {
+      "name": "identifier",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Principal identifier to use for the run (default: test-user-0001)"
+    },
+    {
+      "name": "identifier_alt",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Second principal used for the lifetime probe"
+    },
+    {
+      "name": "token_field",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Response field that holds the token, if the key is not auto-detected"
+    },
+    {
+      "name": "body_format",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "json or form (default: json)"
+    },
+    {
+      "name": "max_tokens",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Tokens to mint for the uniqueness sample (2-8, default 5)"
+    },
+    {
+      "name": "ttl_delay",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Seconds to wait before replaying an unused token (0 disables the probe, max 300)"
+    },
+    {
+      "name": "max_ttl",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Documented maximum token lifetime in seconds; a token accepted beyond it fails the check"
+    },
+    {
+      "name": "allow_public_issuer",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Mark the issuer as intentionally public (test double); unauthenticated minting is then informational"
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.1)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 10)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ],
+  "references": {
+    "owasp_api_top10_2023": [
+      "API2:2023",
+      "API5:2023"
+    ],
+    "asvs_4_0_3_l2": [
+      "3.2.1",
+      "3.3.1",
+      "3.5.1"
+    ],
+    "wstg_v42": [
+      "ATHN-01",
+      "ATHN-04"
+    ],
+    "cvss_v31": "High"
+  }
+}

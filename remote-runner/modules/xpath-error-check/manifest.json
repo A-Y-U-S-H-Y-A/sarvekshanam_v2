@@ -1,0 +1,30 @@
+{
+  "id": "xpath-error-check",
+  "name": "Blind XPath Injection Check (Error-Based)",
+  "description": "Sends a single-quote probe in each existing query parameter and in one extra sarvk parameter, then matches the response against XPath/XQuery processor error signatures (XPathException, InvalidPathExpression, SimpleXMLElement::xpath, etc). Non-destructive: one benign malformed character per parameter, no exploitation payloads.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL with query string, e.g. https://example.com/page?id=1"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

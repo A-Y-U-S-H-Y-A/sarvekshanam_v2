@@ -1,0 +1,30 @@
+{
+  "id": "reverse-tabnabbing-check",
+  "name": "Reverse Tabnabbing Check",
+  "description": "Detects anchors with target=\"_blank\" that lack rel=\"noopener\", where the opened page can navigate the opener tab to a phishing page. Covers <base target=_blank> inheritance and falls back to raw-HTML matching for SPA templates and malformed markup.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL (e.g. https://example.com)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

@@ -16,7 +16,7 @@
  */
 
 process.env.NODE_ENV         = 'test';
-process.env.JWT_SECRET       = 'e2e-test-secret';
+process.env.JWT_SECRET       = 'E2eTest1';
 process.env.ALLOWED_COMMANDS = '*';
 
 // ── Mock heavy/external dependencies ─────────────────────────────────────────
@@ -58,14 +58,14 @@ const { _resetExecutionQueueService }      = require('../../src/services/executi
 
 let app, testDb, apptId;
 
-async function register(username, password = 'pass1234') {
+async function register(username, password = 'Pass1234') {
   const res = await request(app)
     .post('/auth/register')
     .send({ username, password });
   return res.body.data?.token;
 }
 
-async function login(username, password = 'pass1234') {
+async function login(username, password = 'Pass1234') {
   const res = await request(app)
     .post('/auth/login')
     .send({ username, password });

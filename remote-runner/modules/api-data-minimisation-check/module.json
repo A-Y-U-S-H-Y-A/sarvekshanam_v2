@@ -1,0 +1,130 @@
+{
+  "id": "api-data-minimisation-check",
+  "name": "API Data-Minimisation Review",
+  "description": "Reads one authenticated resource and inventories the fields it returns: credential and secret fields, unmasked card or account numbers (Luhn-checked), free-text PII, internal identifiers, and fields outside an optional agreed allowlist. Values are masked before they reach stdout.",
+  "category": "API",
+  "language": "python",
+  "entry": "scanner.py",
+  "requires_strict_approval": true,
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the application under test"
+    },
+    {
+      "name": "headers",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Static headers sent with every request, as JSON, e.g. {\"X-Api-Key\":\"...\"}"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "required": true,
+      "flag": true,
+      "description": "Authenticated resource whose fields are inventoried"
+    },
+    {
+      "name": "issuer_path",
+      "type": "string",
+      "required": true,
+      "flag": true,
+      "description": "Path that mints a token for the test principal"
+    },
+    {
+      "name": "launch_path",
+      "type": "string",
+      "required": true,
+      "flag": true,
+      "description": "Path that consumes the token and starts a session"
+    },
+    {
+      "name": "identifier",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Principal identifier to test (default: test-user-0001)"
+    },
+    {
+      "name": "id_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the principal identifier (default: userId)"
+    },
+    {
+      "name": "token_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the token (default: tokenId)"
+    },
+    {
+      "name": "session_cookie",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Name of the session cookie (default: session)"
+    },
+    {
+      "name": "expect_fields",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Optional comma-separated allowlist of field names the resource should return"
+    },
+    {
+      "name": "body_format",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Issuer body format: json or form (default: json)"
+    },
+    {
+      "name": "max_requests",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Hard request budget for the run (default 20)"
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.1)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 10)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ],
+  "references": {
+    "owasp_api_top10_2023": [
+      "API3:2023",
+      "API4:2023"
+    ],
+    "asvs_4_0_3_l2": [
+      "5.3.1",
+      "8.3.1"
+    ],
+    "wstg_v42": [
+      "CONF-01",
+      "CONF-02"
+    ],
+    "cvss_v31": "High"
+  }
+}

@@ -1,8 +1,15 @@
 const fileController = require('../../src/controllers/fileController');
 const { getProxyService } = require('../../src/services/proxyService'); // dummy if needed
 
-jest.mock('read-excel-file/node', () => jest.fn().mockResolvedValue([['H1', 'H2'], ['V1', 'V2'], ['']]));
+// read-excel-file@9 splits reads: readSheet() -> 2D array, readXlsxFile() -> [{sheet, data}].
+jest.mock('read-excel-file/node', () => ({
+  readSheet: jest.fn().mockResolvedValue([['H1', 'H2'], ['V1', 'V2'], ['']]),
+  readXlsxFile: jest.fn().mockResolvedValue([{ sheet: 'Sheet1', data: [['H1'], ['V1']] }]),
+}));
 jest.mock('write-excel-file/node', () => jest.fn().mockReturnValue({ toBuffer: () => Promise.resolve(Buffer.from('xlsx data')) }));
+
+// Upload dispatch sniffs zip magic bytes, so an xlsx test needs a zip-like header.
+const fakeXlsx = () => Buffer.from([0x50, 0x4b, 0x03, 0x04, 0, 0, 0, 0]);
 
 describe('FileController', () => {
   let req, res, next;
@@ -34,20 +41,44 @@ describe('FileController', () => {
     });
 
     it('processes XLSX file', async () => {
-      req.file = {
-        originalname: 'test.xlsx',
-        buffer: Buffer.from('dummy')
-      };
+      req.file = { originalname: 'test.xlsx', buffer: fakeXlsx() };
       await fileController.uploadTargets(req, res, next);
       expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: true }));
     });
 
+      it('falls back to one column per line for a non-delimited file', async () => {
+      // An unparseable buffer that is not named .csv must not 500.
+      req.file = { originalname: 'notes.txt', buffer: Buffer.from([0xff, 0xfe, 0xfd]) };
+      await fileController.uploadTargets(req, res, next);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('reads the first sheet, not the [{sheet,data}] wrapper', async () => {
+      const { readSheet } = require('read-excel-file/node');
+      req.file = { originalname: 'test.xlsx', buffer: fakeXlsx() };
+      await fileController.uploadTargets(req, res, next);
+      expect(readSheet).toHaveBeenCalledWith(expect.any(Buffer), 1, expect.anything());
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ headers: ['H1', 'H2'] })
+      }));
+    });
+
     it('returns 400 if too few rows', async () => {
-      const readXlsxFileMock = require('read-excel-file/node');
-      readXlsxFileMock.mockResolvedValueOnce([['H1']]);
-      req.file = { originalname: 'test.xlsx', buffer: Buffer.from('dummy') };
+      const { readSheet } = require('read-excel-file/node');
+      readSheet.mockResolvedValueOnce([['H1']]);
+      req.file = { originalname: 'test.xlsx', buffer: fakeXlsx() };
       await fileController.uploadTargets(req, res, next);
       expect(res.status).toHaveBeenCalledWith(400);
+    });
+
+    it('parses a CSV even when named .xlsx', async () => {
+      req.file = { originalname: 'test.xlsx', buffer: Buffer.from('H1,H2\nV1,V2\n') };
+      await fileController.uploadTargets(req, res, next);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+        success: true,
+        data: expect.objectContaining({ headers: ['H1', 'H2'] })
+      }));
     });
   });
 

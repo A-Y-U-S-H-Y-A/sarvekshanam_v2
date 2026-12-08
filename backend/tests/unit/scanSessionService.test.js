@@ -122,6 +122,47 @@ describe('ScanSessionService', () => {
     expect(sessions[1].name).toContain('Batch [2/2]');
   });
 
+  it('bulkCreate() nests per-row params under their moduleId', async () => {
+    const sessions = await svc.bulkCreate('u1', {
+      targets: [{ uri: 't1', params: { 'nmap-port-scan': { ports: '8082' } } }],
+      moduleIds: ['nmap-port-scan'],
+    });
+    expect(sessions[0].params['nmap-port-scan']).toEqual({ ports: '8082' });
+  });
+
+  it('bulkCreate() merges per-row params over group params', async () => {
+    const sessions = await svc.bulkCreate('u1', {
+      targets: [{ uri: 't1', params: { 'nmap-port-scan': { ports: '443' } } }],
+      moduleIds: ['nmap-port-scan'],
+      params: { 'nmap-port-scan': { ports: '80', timing: 'T4' } },
+    });
+    expect(sessions[0].params['nmap-port-scan']).toEqual({ ports: '443', timing: 'T4' });
+  });
+
+  it('bulkCreate() keeps duplicate targets as separate sessions with distinct params', async () => {
+    const sessions = await svc.bulkCreate('u1', {
+      targets: [
+        { uri: 'dup', params: { 'nmap-port-scan': { ports: '80' } } },
+        { uri: 'dup', params: { 'nmap-port-scan': { ports: '443' } } },
+      ],
+      moduleIds: ['nmap-port-scan'],
+    });
+    expect(sessions).toHaveLength(2);
+    expect(sessions[0].params['nmap-port-scan'].ports).toBe('80');
+    expect(sessions[1].params['nmap-port-scan'].ports).toBe('443');
+  });
+
+  it('bulkCreate() does not leak one row\'s params into the next', async () => {
+    const sessions = await svc.bulkCreate('u1', {
+      targets: [
+        { uri: 't1', params: { 'nmap-port-scan': { ports: '80' } } },
+        { uri: 't2', params: {} },
+      ],
+      moduleIds: ['nmap-port-scan'],
+    });
+    expect(sessions[1].params['nmap-port-scan']).toBeUndefined();
+  });
+
   it('run() executes module and updates session to completed', async () => {
     const session = await svc.create('u1', { targets: ['192.168.1.1'], moduleIds: ['nmap-quick-scan'] });
     const result  = await svc.run(session.id, { mockMode: true, syncExec: true });

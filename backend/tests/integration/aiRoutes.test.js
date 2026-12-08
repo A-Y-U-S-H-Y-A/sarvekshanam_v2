@@ -37,7 +37,7 @@ beforeEach(async () => {
   _resetCommandService();
   _resetAIService();
   app = createApp();
-  const res = await request(app).post('/auth/register').send({ username: 'alice', password: 'pass1234' });
+  const res = await request(app).post('/auth/register').send({ username: 'alice', password: 'Pass1234' });
   token = res.body.data.token;
   const apptRes = await request(app)
     .post('/api/appointments')

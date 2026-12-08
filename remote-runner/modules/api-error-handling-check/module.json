@@ -1,0 +1,74 @@
+{
+  "id": "api-error-handling-check",
+  "name": "API Error Handling & Method Hygiene Review",
+  "description": "Sends a bounded set of malformed requests (truncated JSON, wrong media type, unknown path, unsupported method, TRACE) and checks that the service answers generically: no stack trace, framework banner or internal path, no soft 404, no 5xx on bad input, TRACE disabled, and a stable error envelope.",
+  "category": "API",
+  "language": "python",
+  "entry": "scanner.py",
+  "requires_strict_approval": false,
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the application under test"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Endpoint that parses a body (default: site root)"
+    },
+    {
+      "name": "missing_path",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Path expected to be absent (default: a random path)"
+    },
+    {
+      "name": "max_requests",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Hard request budget for the run (default 20)"
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.1)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 10)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ],
+  "references": {
+    "owasp_api_top10_2023": [
+      "API8:2023",
+      "API9:2023"
+    ],
+    "asvs_4_0_3_l2": [
+      "7.1.1",
+      "7.2.1"
+    ],
+    "wstg_v42": [
+      "ERR-01",
+      "ERR-02"
+    ],
+    "cvss_v31": "Medium"
+  }
+}

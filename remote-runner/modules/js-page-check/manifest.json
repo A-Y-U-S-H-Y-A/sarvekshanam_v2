@@ -1,0 +1,30 @@
+{
+  "id": "js-page-check",
+  "name": "JavaScript Page State Check",
+  "description": "Loads the target in headless Edge/Chrome, lets page JavaScript execute, then reads cookies actually set (incl. HttpOnly/Secure/SameSite), JS-rendered form inputs/autocomplete attributes, runtime JS library versions, and framing headers. No clicks, no form submissions, no auth. Replaces 'Not Applicable'/'Cannot Determine' from plain HTTP GETs where JS is what creates the state. Read-only.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL (http:// or https://)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Navigation timeout in seconds (default 20)"
+    },
+    {
+      "name": "wait_ms",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Milliseconds to wait after DOMContentLoaded for scripts to settle (default 5000)"
+    }
+  ]
+}

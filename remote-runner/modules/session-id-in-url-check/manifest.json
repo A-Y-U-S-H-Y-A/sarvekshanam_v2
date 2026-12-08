@@ -1,0 +1,30 @@
+{
+  "id": "session-id-in-url-check",
+  "name": "Session ID in URL Check",
+  "description": "Detects session identifiers exposed in URLs: jsessionid/phpsessid/sessionid/sid/ASPSESSIONID*/CFID/CFTOKEN appearing in the final URL, redirect Location headers or in-page links. Read-only: one GET (redirect chain included) plus HTML parsing.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL (e.g. https://example.com/)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

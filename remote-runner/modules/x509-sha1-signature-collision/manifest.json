@@ -1,0 +1,29 @@
+{
+  "id": "x509-sha1-signature-collision",
+  "name": "X.509 Certificate SHA1 Signature Collision Check",
+  "description": "Connects to the TLS service and inspects the leaf certificate's signature algorithm. Flags certificates signed with SHA-1 based signature algorithms (sha1WithRSAEncryption, dsaWithSha1, ecdsa-with-SHA1, md5WithRSAEncryption) which are collision-broken and can be forged by a well-resourced attacker.",
+  "category": "Network",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target host or IP address"
+    },
+    {
+      "name": "port",
+      "type": "string",
+      "required": false,
+      "description": "Target port (default 443)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Socket timeout in seconds (default 10)"
+    }
+  ]
+}

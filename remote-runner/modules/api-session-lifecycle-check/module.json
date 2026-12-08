@@ -1,0 +1,155 @@
+{
+  "id": "api-session-lifecycle-check",
+  "name": "API Session Lifecycle Review",
+  "description": "Reviews the session created by a launch: Secure/HttpOnly/SameSite flags, cookie-name collisions across paths, __Host- prefix, fixation, concurrent-session behaviour, heartbeat authentication and payload, and whether a session can be revoked. Passing controls are reported alongside failures.",
+  "category": "API",
+  "language": "python",
+  "entry": "scanner.py",
+  "requires_strict_approval": true,
+  "parameters": [
+    {
+      "name": "max_requests",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Hard request budget for the run (default 30)"
+    },
+    {
+      "name": "headers",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Static headers sent with every request, as JSON, e.g. {\"X-Api-Key\":\"...\"}"
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the application under test"
+    },
+    {
+      "name": "issuer_path",
+      "type": "string",
+      "required": true,
+      "flag": true,
+      "description": "Path that mints the token"
+    },
+    {
+      "name": "launch_path",
+      "type": "string",
+      "required": true,
+      "flag": true,
+      "description": "Path that consumes the token and starts a session"
+    },
+    {
+      "name": "heartbeat_path",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Session keep-alive path; enables heartbeat, displacement and revocation checks"
+    },
+    {
+      "name": "identifier",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Principal identifier to test (default: test-user-0001)"
+    },
+    {
+      "name": "id_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the principal identifier (default: userId)"
+    },
+    {
+      "name": "token_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the token (default: tokenId)"
+    },
+    {
+      "name": "channel_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the channel (default: channelId)"
+    },
+    {
+      "name": "channel",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Channel value used for the launch"
+    },
+    {
+      "name": "session_cookie",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Name of the session cookie (default: session)"
+    },
+    {
+      "name": "logout_paths",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Comma-separated revocation paths to probe (default: logout,session/logout,api/logout)"
+    },
+    {
+      "name": "single_session_expected",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Set when the design intends one active session per principal; displacement is then reported as a pass"
+    },
+    {
+      "name": "body_format",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Issuer body format: json or form (default: json)"
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.1)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 10)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ],
+  "references": {
+    "owasp_api_top10_2023": [
+      "API2:2023",
+      "API5:2023"
+    ],
+    "asvs_4_0_3_l2": [
+      "3.2.2",
+      "3.3.3",
+      "3.7.2"
+    ],
+    "wstg_v42": [
+      "SESS-01",
+      "SESS-02",
+      "SESS-03",
+      "SESS-05",
+      "SESS-06"
+    ],
+    "cvss_v31": "High"
+  }
+}

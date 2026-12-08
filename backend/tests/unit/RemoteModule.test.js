@@ -73,6 +73,33 @@ describe('RemoteModule Unit Tests', () => {
       expect(mockRunnerService.runModuleOnHost).toHaveBeenCalledWith('runner-1', 'test-mod', ['127.0.0.1', 'val'], undefined);
     });
 
+    it('encodes dashed param names as CLI flags and skips unset ones', async () => {
+      mockRunnerService.runModuleOnHost.mockResolvedValueOnce({ stdout: 'ok' });
+const mod = new RemoteModule(mockRunner, {
+        id: 'curl-fetch',
+        name: 'Curl Fetch',
+        parameters: [
+          { name: 'target', type: 'string' },
+          { name: 'method', type: 'string', flag: true },
+          { name: 'timeout', type: 'integer', flag: true },
+          { name: 'smart-fallback', type: 'boolean', flag: true },
+          { name: 'ipv4', type: 'boolean', flag: true }
+        ]
+      });
+
+      await mod.run({
+        target: 'https://example.com',
+        timeout: 15,
+        'smart-fallback': true,
+        ipv4: false
+      });
+      expect(mockRunnerService.runModuleOnHost).toHaveBeenCalledWith(
+        'runner-1', 'curl-fetch',
+        ['https://example.com', '--timeout', '15', '--smart-fallback'],
+        undefined
+      );
+    });
+
     it('handles remote returning an explicit error object', async () => {
       mockRunnerService.runModuleOnHost.mockResolvedValueOnce({ status: 'error', error: 'Failed remotely' });
       const mod = new RemoteModule(mockRunner, mockModuleData);

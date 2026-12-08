@@ -16,7 +16,85 @@
       "name": "method",
       "type": "string",
       "required": false,
+      "flag": true,
       "description": "HTTP Method (GET, POST, HEAD)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Timeout in seconds (max 30)"
+    },
+    {
+      "name": "follow",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Follow HTTP redirects"
+    },
+    {
+      "name": "max-redirects",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Maximum number of redirects to follow"
+    },
+    {
+      "name": "fail",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Fail silently (no output at all) on HTTP errors (4xx/5xx)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Allow insecure server connections when using SSL"
+    },
+    {
+      "name": "browser",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Spoof a modern desktop browser User-Agent"
+    },
+    {
+      "name": "head-only",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Fetch only HTTP headers (HEAD request)"
+    },
+    {
+      "name": "ipv4",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Resolve names to IPv4 addresses only"
+    },
+    {
+      "name": "ipv6",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Resolve names to IPv6 addresses only"
+    },
+    {
+      "name": "show-error",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Show specific curl connection errors on failure"
+    },
+    {
+      "name": "smart-fallback",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Automatically check base domain HTTP/HTTPS (with insecure SSL handling) if original URL fails"
     }
   ]
 }

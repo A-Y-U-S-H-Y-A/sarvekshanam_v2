@@ -1,0 +1,30 @@
+{
+  "id": "insecure-transport-check",
+  "name": "Insecure Transport Check",
+  "description": "Traces the plain-HTTP redirect chain to determine whether a page is actually served over cleartext, redirected to HTTPS, or simply unavailable. Distinguishes 'HTTP disabled' from 'host dead' so closed ports are not reported as findings.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL or host/path (e.g. example.com or https://example.com/app)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Per-request timeout in seconds (default 8)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

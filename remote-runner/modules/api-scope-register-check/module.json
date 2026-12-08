@@ -1,0 +1,55 @@
+{
+  "id": "api-scope-register-check",
+  "name": "API Scope Register (Not-Applicable Controls)",
+  "description": "Emits one INFO row per control category this HTTP module family does not assert, with the reason and the manual procedure that replaces it. Use --not-applicable to record engagement-specific exclusions. The module sends no requests and asserts nothing, so its verdict is Cannot Determine by design.",
+  "category": "API",
+  "language": "python",
+  "entry": "scanner.py",
+  "requires_strict_approval": false,
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the application under test (recorded only)"
+    },
+    {
+      "name": "categories",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Comma-separated categories to list (default: the built-in set)"
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.1)"
+    },
+    {
+      "name": "not_applicable",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Semicolon-separated category:reason overrides"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Reason applied to every listed category without an override"
+    }
+  ],
+  "references": {
+    "owasp_api_top10_2023": [],
+    "asvs_4_0_3_l2": [
+      "1.1.1"
+    ],
+    "wstg_v42": [
+      "INFO-01"
+    ],
+    "cvss_v31": "Not applicable"
+  }
+}

@@ -33,6 +33,8 @@ tags:
     description: Command submission and admin approval queue
   - name: AI
     description: AI chat with scan context injection
+  - name: Files
+    description: Target sheet upload for bulk column mapping, and export
   - name: API Keys
     description: Public API Key management
   - name: JWKS
@@ -374,15 +376,108 @@ paths:
               properties:
                 name:      { type: string }
                 targets:
+                  description: >-
+                    Either a plain target string, or an object carrying per-row
+                    values uploaded from a spreadsheet. `params` is keyed by
+                    moduleId and merged over the group-level `params`.
                   type: array
-                  items: { type: string }
-                  example: ['192.168.1.1', '192.168.1.2', '10.0.0.0/24']
+                  items:
+                    oneOf:
+                      - type: string
+                      - type: object
+                        properties:
+                          target: { type: string }
+                          uri:    { type: string }
+                          params:
+                            type: object
+                            additionalProperties:
+                              type: object
+                            example: { 'nmap-port-scan': { ports: '8082' } }
+                  example: ['192.168.1.1', { uri: '10.0.0.2', params: { 'nmap-port-scan': { ports: '443' } } }]
                 moduleIds:
                   type: array
                   items: { type: string }
-                params: { type: object }
+                params:
+                  type: object
+                  additionalProperties:
+                    type: object
       responses:
         '202': { description: Bulk scan sessions started }
+        '400': { description: Missing targets or moduleIds }
+        '401': { description: Authentication required }
+
+  /api/files/upload:
+    post:
+      tags: [Files]
+      summary: Upload a CSV/XLSX target sheet for column mapping
+      description: >-
+        Returns the parsed rows plus a `columnProfile` per header (detected kind,
+        filled count, distinct count, sample values) so the client can offer
+        column hints for the bulk-scan mapper. CSV is detected by content, not
+        by filename; legacy `.xls` is rejected with 415.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '200':
+          description: Parsed sheet
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      filename: { type: string }
+                      headers:   { type: array, items: { type: string } }
+                      rows:
+                        type: array
+                        items: { type: object, additionalProperties: { type: string } }
+                      rowCount:  { type: integer }
+                      truncated: { type: boolean }
+                      columnProfile:
+                        type: object
+                        additionalProperties:
+                          type: object
+                          properties:
+                            kind:     { type: string, enum: [url, ip, cidr, host, number, text, empty] }
+                            filled:   { type: integer }
+                            distinct: { type: integer }
+                            sample:   { type: array, items: { type: string } }
+        '400': { description: No file, or no data rows }
+        '401': { description: Authentication required }
+        '415': { description: Legacy .xls file }
+
+  /api/files/download:
+    post:
+      tags: [Files]
+      summary: Export mapped targets back to CSV or XLSX
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                format:
+                  type: string
+                  enum: [csv, xlsx]
+                  default: csv
+                entries:
+                  type: array
+                  items: { type: object, additionalProperties: { type: string } }
+      responses:
+        '200': { description: File stream }
+        '400': { description: entries is not an array }
+        '401': { description: Authentication required }
 
   /api/scans/{id}:
     get:

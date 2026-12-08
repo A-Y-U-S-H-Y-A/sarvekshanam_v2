@@ -29,7 +29,7 @@ jest.mock('../../src/services/runnerService', () => {
 
 let app, testDb, userToken, adminToken;
 
-async function register(username, password = 'pass1234') {
+async function register(username, password = 'Pass1234') {
   const res = await request(app).post('/auth/register').send({ username, password });
   if (!res.body.data) console.error('Register failed:', res.body);
   return res.body.data.token;
@@ -49,7 +49,7 @@ beforeEach(async () => {
   adminToken = await register('bob');
   await makeAdmin('bob');
   // Fresh token after role change
-  const loginRes = await request(app).post('/auth/login').send({ username: 'bob', password: 'pass1234' });
+  const loginRes = await request(app).post('/auth/login').send({ username: 'bob', password: 'Pass1234' });
   if (!loginRes.body.data) console.error('Login failed:', loginRes.body);
   adminToken = loginRes.body.data.token;
   await testDb.RemoteHost.create({

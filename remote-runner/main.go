@@ -24,6 +24,7 @@ type ModuleParameter struct {
 	Name        string `json:"name"`
 	Type        string `json:"type"`
 	Required    bool   `json:"required"`
+	Flag        bool   `json:"flag,omitempty"`
 	Description string `json:"description"`
 }
 

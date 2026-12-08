@@ -1,0 +1,161 @@
+{
+  "id": "api-screen-state-check",
+  "name": "Single-URL Screen State Review",
+  "description": "Treats a single-URL application as a set of screen states and checks that anonymous, invalid-token and revoked-session requests never render the authenticated state, that a valid launch does render it, and that state responses are non-cacheable. Passing controls are reported as PASS.",
+  "category": "API",
+  "language": "python",
+  "entry": "scanner.py",
+  "requires_strict_approval": false,
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the application under test"
+    },
+    {
+      "name": "issuer_path",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Path that mints the one-time token"
+    },
+    {
+      "name": "launch_path",
+      "type": "string",
+      "required": true,
+      "flag": true,
+      "description": "Path that serves the single-URL application"
+    },
+    {
+      "name": "identifier",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Synthetic principal used for the valid launch (default: test-user-0001)"
+    },
+    {
+      "name": "id_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the principal identifier (default: userId)"
+    },
+    {
+      "name": "token_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the token (default: tokenId)"
+    },
+    {
+      "name": "channel_param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Field that carries the channel (default: channelId)"
+    },
+    {
+      "name": "channel",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Optional channel value used on the launch"
+    },
+    {
+      "name": "session_cookie",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Name of the session cookie (default: session)"
+    },
+    {
+      "name": "body_format",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Issuer body format: json or form (default: json)"
+    },
+    {
+      "name": "revoke_path",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Optional path that ends the current session"
+    },
+    {
+      "name": "marker_authenticated",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Marker for the authenticated screen (default: authenticated)"
+    },
+    {
+      "name": "marker_session_ended",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Marker for the session-ended screen (default: session-ended)"
+    },
+    {
+      "name": "marker_error",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Marker for the error screen (default: error)"
+    },
+    {
+      "name": "max_requests",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Hard request budget for the run (default 20)"
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.1)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 10)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    },
+    {
+      "name": "headers",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Static headers sent with every request, as JSON"
+    }
+  ],
+  "references": {
+    "owasp_api_top10_2023": [
+      "API1:2023",
+      "API2:2023",
+      "API5:2023"
+    ],
+    "asvs_4_0_3_l2": [
+      "3.2.1",
+      "3.3.1",
+      "8.2.1"
+    ],
+    "wstg_v42": [
+      "SESS-01",
+      "SESS-06",
+      "ATHZ-01"
+    ],
+    "cvss_v31": "High"
+  }
+}

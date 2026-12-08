@@ -47,6 +47,8 @@ const BulkScan = (() => {
       const data = await API.modules.list();
       const all  = Object.values(data.categories).flat();
       _allModules = all;
+      // Ticking a module adds its params, so a live mapping panel must rebuild.
+      if (_uploadedFileData) _showMappingUI();
       container.innerHTML = all.map(m => `
         <label class="bulk-module-item ${checked.includes(m.id) ? 'selected' : ''}">
           <input type="checkbox" id="bulk-mod-${Utils.escHtml(m.id)}" value="${Utils.escHtml(m.id)}" onchange="this.parentElement.classList.toggle('selected', this.checked); BulkScan.updateCountBadge(); BulkScan.renderParams();" ${checked.includes(m.id) ? 'checked' : ''} />
@@ -84,6 +86,7 @@ const BulkScan = (() => {
     // Append target to textarea
     const ta  = document.getElementById('bulk-targets');
     ta.value  = ta.value ? ta.value.trimEnd() + '\n' + target : target;
+    if (_mappedRows.length) _mappedRows = [];
 
     // Check module checkbox
     if (moduleId) {
@@ -95,111 +98,297 @@ const BulkScan = (() => {
   }
 
   // ── File Upload & Mapping ─────────────────────────────────────────────────
+  // _mappedRows is index-aligned with the textarea lines below, so duplicate
+  // targets keep their own params (matching by URI would collapse them).
   let _uploadedFileData = null;
-  let _mappedTargets = [];
+  let _mappedRows = [];
+
+  const KIND_LABEL = {
+    url: 'URL', ip: 'IP', cidr: 'CIDR', host: 'Host',
+    number: 'Number', text: 'Text', empty: 'Empty'
+  };
 
   async function handleFileUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
     try {
+      if (typeof showToast === 'undefined') throw new Error('Toast unavailable');
+      showToast('Parsing file…');
       const data = await API.files.upload(file);
-      _uploadedFileData = data; // { headers, rows }
+      _uploadedFileData = data;
+      _mappedRows = [];
       _showMappingUI();
+      showToast(data.truncated ? `Sheet truncated to ${data.rowCount} rows.` : `Loaded ${data.rowCount} rows.`);
     } catch (err) {
       if (typeof showToast !== 'undefined') showToast(`Upload failed: ${err.message}`, 'error');
       else alert(`Upload failed: ${err.message}`);
     }
-    event.target.value = ''; // reset
+    event.target.value = ''; // reset so re-picking the same file re-fires change
+  }
+
+  // Column label carries the detected kind + a sample so the user can tell
+  // "IP" from "link" from "Port" without opening the sheet.
+  function _colOption(h, profile, selected) {
+    const p = profile?.[h];
+    const kind = KIND_LABEL[p?.kind] || 'Text';
+    const sample = p?.sample?.[0] ? ` — ${String(p.sample[0]).slice(0, 32)}` : '';
+    const pct = p?.filled ? ` (${p.filled}/${p.distinct} distinct)` : '';
+    return `<option value="${Utils.escHtml(h)}"${selected ? ' selected' : ''}>${Utils.escHtml(h)} · ${kind}${pct}${Utils.escHtml(sample)}</option>`;
+  }
+
+  function _colOptions(profile, headers, selected) {
+    return `<option value="">-- None --</option>`
+      + headers.map(h => _colOption(h, profile, h === selected)).join('');
+  }
+
+  // Best guess at the address column: prefer full URLs, then IPs, then hosts.
+  function _guessTargetCol(headers, profile) {
+    const rank = { url: 5, ip: 4, cidr: 3, host: 2, text: 1, number: 0, empty: 0 };
+    let best = null, bestScore = -1;
+    for (const h of headers) {
+      const score = rank[profile?.[h]?.kind] ?? 0;
+      if (score > bestScore) { bestScore = score; best = h; }
+    }
+    return bestScore > 0 ? best : '';
   }
 
   function _showMappingUI() {
-    if (!_uploadedFileData || !_uploadedFileData.headers.length) return;
+    const data = _uploadedFileData;
     const section = document.getElementById('bulk-mapping-section');
     const container = document.getElementById('bulk-mapping-container');
     if (!section || !container) return;
+    if (!data || !data.headers.length) return;
 
-    const headers = _uploadedFileData.headers;
-    const optionsHtml = `<option value="">-- None --</option>` + headers.map(h => `<option value="${Utils.escHtml(h)}">${Utils.escHtml(h)}</option>`).join('');
+    const headers = data.headers;
+    const profile = data.columnProfile || {};
+    const targetCol = _guessTargetCol(headers, profile);
+
+    const info = document.getElementById('bulk-map-fileinfo');
+    if (info) {
+      info.textContent = `${data.filename || 'file'} · ${data.rowCount ?? data.rows.length} rows · ${headers.length} cols`;
+    }
 
     let html = `
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <label style="font-size:0.75rem;color:var(--fg-2);">Target / URI Field <span style="color:var(--accent-red)">*</span></label>
-        <select id="map-col-target" class="select-styled" style="width:200px;font-size:0.75rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <label style="font-size:0.75rem;color:var(--fg-2);white-space:nowrap;">Scan Address <span style="color:var(--accent-red)">*</span></label>
+        <select id="map-col-target" class="select-styled" style="flex:1;font-size:0.75rem;" onchange="BulkScan.previewMapping()">
           <option value="">-- Select Column --</option>
-          ${headers.map(h => `<option value="${Utils.escHtml(h)}" ${h.toLowerCase().includes('target') || h.toLowerCase().includes('ip') || h.toLowerCase().includes('url') ? 'selected' : ''}>${Utils.escHtml(h)}</option>`).join('')}
+          ${headers.map(h => _colOption(h, profile, h === targetCol)).join('')}
+        </select>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <label style="font-size:0.75rem;color:var(--fg-2);white-space:nowrap;">If address repeats</label>
+        <select id="map-dedup-mode" class="select-styled" style="flex:1;font-size:0.75rem;" onchange="BulkScan.previewMapping()">
+          <option value="row">Scan every row (default)</option>
+          <option value="target">One scan per unique address</option>
+          <option value="target-port">One scan per unique address:port</option>
+        </select>
+      </div>
+      <div id="map-port-row" class="hidden" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <label style="font-size:0.75rem;color:var(--fg-2);white-space:nowrap;">Port column</label>
+        <select id="map-col-port" class="select-styled" style="flex:1;font-size:0.75rem;" onchange="BulkScan.previewMapping()">
+          ${_colOptions(profile, headers)}
         </select>
       </div>
     `;
 
-    // We can also allow mapping global params or specific module params.
-    // For simplicity, let's gather all unique parameters from selected modules.
+    // One row per distinct (module, param) pair across the checked modules —
+    // per-module so two modules sharing a param name stay independent.
     const checkedIds = _checkedModules();
     const modules = _allModules.filter(m => checkedIds.includes(m.id));
-    const uniqueParams = new Map();
-    modules.forEach(m => {
-      (m.parameters || []).forEach(p => {
-        if (p.name !== 'target') uniqueParams.set(p.name, p);
-      });
-    });
+    const pairs = [];
+    for (const m of modules) {
+      for (const p of m.parameters || []) {
+        if (p.name === 'target') continue;
+        pairs.push({ moduleId: m.id, moduleName: m.name, name: p.name, type: p.type });
+      }
+    }
 
-    for (const [name, p] of uniqueParams.entries()) {
-      html += `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <label style="font-size:0.75rem;color:var(--fg-2);">Param: ${Utils.escHtml(name)}</label>
-          <select class="select-styled map-col-param" data-param-name="${Utils.escHtml(name)}" style="width:200px;font-size:0.75rem;">
-            ${optionsHtml}
-          </select>
-        </div>
-      `;
+    if (pairs.length) {
+      html += `<div style="font-size:0.68rem;color:var(--fg-4);margin-top:2px;">Extra values per row — only params declared by your selected modules appear here.</div>`;
+      for (const pair of pairs) {
+        html += `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <label style="font-size:0.72rem;color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%;" title="${Utils.escHtml(pair.moduleName)}">
+              ${Utils.escHtml(pair.moduleName)} → ${Utils.escHtml(pair.name)}
+            </label>
+            <select class="select-styled map-col-param" data-module-id="${Utils.escHtml(pair.moduleId)}" data-param-name="${Utils.escHtml(pair.name)}"
+                    style="flex:1;font-size:0.72rem;" onchange="BulkScan.previewMapping()">
+              ${_colOptions(profile, headers)}
+            </select>
+          </div>`;
+      }
     }
 
     container.innerHTML = html;
     section.classList.remove('hidden');
+    previewMapping();
+  }
+
+  // Shared by the preview and apply paths so what you see is what runs.
+  function _buildMappedRows() {
+    const data = _uploadedFileData;
+    if (!data) return { rows: [], stats: {} };
+    const targetCol = document.getElementById('map-col-target')?.value;
+    const dedupMode = document.getElementById('map-dedup-mode')?.value || 'row';
+    const portCol  = document.getElementById('map-col-port')?.value;
+    const portRow  = document.getElementById('map-port-row');
+
+    if (portRow) {
+      if (dedupMode === 'target-port') {
+        portRow.classList.remove('hidden');
+        if (!portCol) {
+          const sel = portRow.querySelector('select');
+          if (sel && !sel.value) {
+            const numCol = data.headers.find(h => data.columnProfile?.[h]?.kind === 'number');
+            sel.value = numCol || '';
+          }
+        }
+      } else {
+        portRow.classList.add('hidden');
+      }
+    }
+
+    const mappings = {};
+    document.querySelectorAll('.map-col-param').forEach(sel => {
+      if (!sel.value) return;
+      const modId = sel.getAttribute('data-module-id');
+      if (!modId) return;
+      (mappings[modId] ||= {})[sel.getAttribute('data-param-name')] = sel.value;
+    });
+
+    if (!targetCol) {
+      return { rows: [], stats: { error: 'Select the column holding the address to scan.' } };
+    }
+
+    const seen = new Set();
+    const rows = [];
+    let invalid = 0, dupes = 0;
+
+    for (const src of data.rows) {
+      const uri = src[targetCol];
+      if (_validateTarget(uri)) { invalid++; continue; }
+
+      const port = dedupMode === 'target-port' && portCol ? (src[portCol] || '') : '';
+      const key = dedupMode === 'row' ? `#${rows.length}`
+        : dedupMode === 'target-port' ? `${uri}|${port}` : uri;
+      if (seen.has(key)) { dupes++; continue; }
+      seen.add(key);
+
+      const params = {};
+      for (const [modId, modParams] of Object.entries(mappings)) {
+        const bag = {};
+        for (const [pName, colName] of Object.entries(modParams)) {
+          const v = src[colName];
+          if (v !== undefined && v !== '') bag[pName] = v;
+        }
+        if (Object.keys(bag).length) params[modId] = bag;
+      }
+      rows.push({ uri, port, params });
+    }
+
+    return {
+      rows,
+      stats: { total: data.rows.length, invalid, dupes, kept: rows.length, dedupMode }
+    };
+  }
+
+  // Only catches the shapes that are certainly wrong — a permissive check,
+  // because modules accept CIDRs and bare hostnames too.
+  function _validateTarget(v) {
+    if (v === undefined || v === null || String(v).trim() === '') return 'empty';
+    const s = String(v).trim();
+    if (/\s/.test(s)) return 'contains spaces';
+    if (/^https?:\/\//i.test(s)) {
+      try { new URL(s); } catch { return 'not a valid URL'; }
+      return null;
+    }
+    // bare host, IPv4, IPv4/CIDR, hostname:port
+    if (/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?(:\d+)?$/.test(s)) return null;
+    if (/^[a-z0-9._~:[\]@!$&'()*+,;=%-]+$/i.test(s) && (s.includes('.') || s.includes(':'))) return null;
+    return 'not a valid host, IP or URL';
+  }
+
+  function previewMapping() {
+    const { rows, stats } = _buildMappedRows();
+    const summary = document.getElementById('bulk-map-summary');
+    const wrap = document.getElementById('bulk-map-preview-wrap');
+    const table = document.getElementById('bulk-map-preview');
+
+    if (summary) {
+      if (stats.error) {
+        summary.innerHTML = `<span style="color:var(--accent-red);">${Utils.escHtml(stats.error)}</span>`;
+      } else {
+        const dupNote = stats.dupes ? ` · ${stats.dupes} duplicate row${stats.dupes !== 1 ? 's' : ''} collapsed` : '';
+        const invNote = stats.invalid ? ` · <span style="color:var(--accent-red);">${stats.invalid} invalid</span>` : '';
+        summary.innerHTML = `<span style="color:var(--accent-green);">${stats.kept}</span> scan${stats.kept !== 1 ? 's' : ''} will be created from ${stats.total} rows${dupNote}${invNote}`;
+      }
+    }
+
+    if (!wrap || !table) return;
+    const preview = rows.slice(0, 20);
+    if (!preview.length) { wrap.classList.add('hidden'); table.innerHTML = ''; return; }
+    wrap.classList.remove('hidden');
+
+    const paramCols = [];
+    preview.forEach(r => {
+      Object.entries(r.params).forEach(([modId, bag]) => {
+        Object.keys(bag).forEach(pName => {
+          const k = `${modId}|${pName}`;
+          if (!paramCols.includes(k)) paramCols.push(k);
+        });
+      });
+    });
+
+    const head = ['Target', ...paramCols.map(k => k.replace('|', ' › '))];
+    table.innerHTML = `
+      <thead><tr>${head.map(h => `<th style="text-align:left;padding:4px 6px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg-3);color:var(--fg-3);">${Utils.escHtml(h)}</th>`).join('')}</tr></thead>
+      <tbody>${preview.map(r => `
+        <tr>${[`<td style="padding:3px 6px;border-bottom:1px solid var(--border);">${Utils.escHtml(r.uri)}</td>`,
+          ...paramCols.map(k => {
+            const [modId, pName] = k.split('|');
+            const v = r.params[modId]?.[pName];
+            return `<td style="padding:3px 6px;border-bottom:1px solid var(--border);color:var(--fg-3);">${v === undefined ? '—' : Utils.escHtml(v)}</td>`;
+          })].join('')}</tr>`).join('')}
+      </tbody>`;
   }
 
   function applyMapping() {
-    if (!_uploadedFileData) return;
-    const targetCol = document.getElementById('map-col-target').value;
-    if (!targetCol) {
-      if (typeof showToast !== 'undefined') showToast('Please select a column for Target / URI', 'error');
-      else alert('Please select a column for Target / URI');
+    const { rows, stats } = _buildMappedRows();
+    if (stats.error) {
+      showToast(stats.error, 'error');
+      return;
+    }
+    if (!rows.length) {
+      showToast('No valid targets found in that column.', 'error');
       return;
     }
 
-    const paramSelects = document.querySelectorAll('.map-col-param');
-    const paramMappings = {};
-    paramSelects.forEach(sel => {
-      if (sel.value) paramMappings[sel.getAttribute('data-param-name')] = sel.value;
-    });
-
-    const rows = _uploadedFileData.rows;
-    _mappedTargets = [];
-    const uris = [];
-
-    rows.forEach(row => {
-      const uri = row[targetCol];
-      if (!uri) return;
-      uris.push(uri);
-      const rowParams = {};
-      for (const [pName, colName] of Object.entries(paramMappings)) {
-        if (row[colName] !== undefined && row[colName] !== '') {
-          rowParams[pName] = row[colName];
-        }
-      }
-      _mappedTargets.push({ uri, params: rowParams });
-    });
+    _mappedRows = rows;
 
     const ta = document.getElementById('bulk-targets');
-    ta.value = uris.join('\n');
+    ta.value = rows.map(r => r.uri).join('\n');
     updateCountBadge();
+
+    const dropped = stats.invalid ? `, skipped ${stats.invalid} invalid` : '';
+    showToast(`Mapped ${_mappedRows.length} targets${dropped}`);
     cancelMapping();
-    if (typeof showToast !== 'undefined') showToast(`Mapped ${_mappedTargets.length} targets`);
   }
 
   function cancelMapping() {
     _uploadedFileData = null;
     const section = document.getElementById('bulk-mapping-section');
     if (section) section.classList.add('hidden');
+  }
+
+  // Any manual edit to the textarea breaks the line↔row index alignment.
+  function onTargetsEdited() {
+    if (_mappedRows.length) {
+      _mappedRows = [];
+      const badge = document.getElementById('bulk-map-summary');
+      if (badge) badge.innerHTML = '<span style="color:var(--fg-4);">Targets edited manually — per-row values cleared.</span>';
+    }
+    updateCountBadge();
   }
 
   async function downloadTargets(format = 'csv') {
@@ -209,10 +398,15 @@ const BulkScan = (() => {
       return;
     }
     
-    // Construct entries
-    const entries = uris.map(uri => {
-      const mapped = _mappedTargets.find(m => m.uri === uri);
-      return mapped ? { Target: uri, ...mapped.params } : { Target: uri };
+    const entries = uris.map((uri, i) => {
+      const mapped = _mappedRows[i];
+      if (!mapped || mapped.uri !== uri) return { Target: uri };
+      const entry = { Target: uri };
+      // Flatten module params to columns; re-nest per moduleId on re-upload.
+      for (const [modId, bag] of Object.entries(mapped.params || {})) {
+        for (const [pName, v] of Object.entries(bag)) entry[`${modId}.${pName}`] = v;
+      }
+      return entry;
     });
 
     try {
@@ -293,9 +487,12 @@ const BulkScan = (() => {
       });
     }
 
-    const finalTargets = targets.map(uri => {
-      const mapped = _mappedTargets.find(m => m.uri === uri);
-      if (mapped) return { uri, params: mapped.params };
+    // Index-aligned, not URI-matched — duplicate targets each keep their own params.
+    const finalTargets = targets.map((uri, i) => {
+      const mapped = _mappedRows[i];
+      if (mapped && mapped.uri === uri && Object.keys(mapped.params).length) {
+        return { uri, params: mapped.params };
+      }
       return uri;
     });
 
@@ -676,5 +873,5 @@ const BulkScan = (() => {
     showToast(`Attached ${sessions.length} sessions to AI Chat`);
   }
 
-  return { init, run, refresh, addTarget, updateCountBadge, renderParams, handleFileUpload, applyMapping, cancelMapping, downloadTargets, showGroupDetails, hideGroupDetails, prevPage, nextPage, getGroupedHtml, attachGroupToAI };
+  return { init, run, refresh, addTarget, updateCountBadge, renderParams, handleFileUpload, previewMapping, applyMapping, cancelMapping, onTargetsEdited, downloadTargets, showGroupDetails, hideGroupDetails, prevPage, nextPage, getGroupedHtml, attachGroupToAI };
 })();

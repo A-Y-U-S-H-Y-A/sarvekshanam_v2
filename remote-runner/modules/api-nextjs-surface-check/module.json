@@ -1,0 +1,91 @@
+{
+  "id": "api-nextjs-surface-check",
+  "name": "Next.js Surface & SSR Payload Review",
+  "description": "Probes framework build artefacts, source maps and the Next.js data route, tests whether the middleware-bypass request header changes access to a protected path, checks the server-action surface, and scans the server-rendered payload for sensitive fields. Passing controls are reported as PASS.",
+  "category": "API",
+  "language": "python",
+  "entry": "scanner.py",
+  "requires_strict_approval": false,
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the application under test"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Rendered page to inspect (default: site root)"
+    },
+    {
+      "name": "protected_path",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Authenticated path used for the middleware-bypass probe (default: /protected)"
+    },
+    {
+      "name": "sensitive_keys",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Comma-separated JSON keys that must not appear in the SSR payload"
+    },
+    {
+      "name": "max_requests",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Hard request budget for the run (default 20)"
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.1)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 10)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    },
+    {
+      "name": "headers",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Static headers sent with every request, as JSON"
+    }
+  ],
+  "references": {
+    "owasp_api_top10_2023": [
+      "API3:2023",
+      "API8:2023",
+      "API9:2023"
+    ],
+    "asvs_4_0_3_l2": [
+      "5.3.1",
+      "8.3.1",
+      "14.3.2"
+    ],
+    "wstg_v42": [
+      "INFO-01",
+      "INFO-05",
+      "CONF-05"
+    ],
+    "cvss_v31": "High"
+  }
+}

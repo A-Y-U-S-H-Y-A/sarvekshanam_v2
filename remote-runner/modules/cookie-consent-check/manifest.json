@@ -1,0 +1,30 @@
+{
+  "id": "cookie-consent-check",
+  "name": "Cookies Issued Without User Consent Check (Static Heuristic)",
+  "description": "Static (no JS) heuristic: looks for a consent-management platform (Cookiebot/OneTrust/etc.) in the page, then flags analytics/marketing cookies (_ga, _gid, _fbp, _uetsid, NID...) set by the very first response on a page with no CMP. PARTIAL verdict: cannot execute JS, so 'cookie set after consent banner interaction' is reported as Cannot Determine. Read-only: one GET.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL (e.g. https://example.com/)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

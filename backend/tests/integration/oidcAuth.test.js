@@ -75,14 +75,15 @@ describe('OIDC Auth Integration Tests', () => {
     it('returns 400 if username missing', async () => {
       const res = await request(app)
         .post('/auth/register')
-        .send({ password: 'password123' });
+        .send({ password: 'Password123' });
       expect(res.status).toBe(400);
     });
 
     it('returns 400 if password too short', async () => {
+      // Uppercase + digit present so only the length rule can reject this
       const res = await request(app)
         .post('/auth/register')
-        .send({ username: 'alice', password: 'abc' });
+        .send({ username: 'alice', password: 'Abc1' });
       expect(res.status).toBe(400);
     });
 
@@ -90,7 +91,7 @@ describe('OIDC Auth Integration Tests', () => {
       mockUserModel.findOne.mockResolvedValueOnce({ id: 'u2' });
       const res = await request(app)
         .post('/auth/register')
-        .send({ username: 'alice', password: 'password123' });
+        .send({ username: 'alice', password: 'Password123' });
       expect(res.status).toBe(409);
     });
 
@@ -100,7 +101,7 @@ describe('OIDC Auth Integration Tests', () => {
 
       const res = await request(app)
         .post('/auth/register')
-        .send({ username: 'alice', password: 'password123' });
+        .send({ username: 'alice', password: 'Password123' });
 
       expect(res.status).toBe(201);
       expect(res.body.success).toBe(true);
@@ -117,7 +118,7 @@ describe('OIDC Auth Integration Tests', () => {
 
       const res = await request(app)
         .post('/auth/login')
-        .send({ username: 'alice', password: 'password123' });
+        .send({ username: 'alice', password: 'Password123' });
 
       expect(res.status).toBe(200);
     });

@@ -1,0 +1,30 @@
+{
+  "id": "reflected-marker-xss-check",
+  "name": "Reflected Marker (XSS) Check",
+  "description": "Emits a unique benign marker and checks whether it is reflected un-encoded in the response body via (a) query parameter, (b) path suffix, (c) attacker-controllable headers (Referer, X-Forwarded-Host, X-Forwarded-For). Detects reflection only - no script execution, no event-handler payloads.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL (e.g. https://example.com/search?q=test)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

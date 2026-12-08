@@ -1,0 +1,36 @@
+{
+  "id": "ssl-audit-check",
+  "name": "SSL/TLS Audit Check",
+  "description": "Merged from ssl-expiry-check, ssl-validity-check, ssl-cn-mismatch-check, ssl-verify-check, ssl-protocol-check. One retrieval pass (direct TLS / SMTP STARTTLS / FTP AUTH TLS) feeding five verdicts: cert expired/expiring-soon, validity over the 398-day CA/B Forum max, chain verification + self-signed, FQDN/CN-SAN mismatch, plus pinned-handshake probes for deprecated TLS 1.0/1.1. Read-only handshakes.",
+  "category": "Network",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target host or IP (pass the FQDN clients use for hostname verification)"
+    },
+    {
+      "name": "port",
+      "type": "string",
+      "required": false,
+      "description": "Target port (default 443; 25 for SMTP STARTTLS, 21/990/991 for FTP AUTH TLS)"
+    },
+    {
+      "name": "warn_days",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Warn when fewer than this many days remain (default 30)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Socket timeout in seconds (default 10)"
+    }
+  ]
+}

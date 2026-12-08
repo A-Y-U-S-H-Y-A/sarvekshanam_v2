@@ -362,16 +362,32 @@
                     <button class="btn btn-ghost btn-sm" onclick="BulkScan.downloadTargets('xlsx')" data-tooltip="Download targets as Excel">⬇️ Excel</button>
                   </div>
                 </div>
-                <textarea id="bulk-targets" class="input" style="min-height:130px;resize:vertical;" placeholder="192.168.1.1&#10;192.168.1.2&#10;10.0.0.0/24"></textarea>
+                <textarea id="bulk-targets" class="input" style="min-height:130px;resize:vertical;" placeholder="192.168.1.1&#10;192.168.1.2&#10;10.0.0.0/24" oninput="BulkScan.onTargetsEdited()"></textarea>
+
               </div>
 
               <!-- Column Mapping UI (Hidden by default) -->
               <div id="bulk-mapping-section" class="hidden" style="background:var(--bg-2);padding:12px;border:1px dashed var(--border);border-radius:4px;margin-bottom:12px;">
-                <div style="font-weight:600;margin-bottom:8px;color:var(--amber);">Map Uploaded Columns</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-weight:600;color:var(--amber);">Map Uploaded Columns</span>
+                  <span id="bulk-map-fileinfo" style="font-family:var(--font-mono);font-size:0.65rem;color:var(--fg-4);"></span>
+                </div>
+
                 <div id="bulk-mapping-container" style="display:flex;flex-direction:column;gap:8px;"></div>
-                <div style="margin-top:10px;display:flex;gap:8px;">
+
+                <div id="bulk-map-summary" style="margin-top:10px;padding:8px 10px;background:var(--bg-3);border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.7rem;color:var(--fg-2);"></div>
+
+                <div id="bulk-map-preview-wrap" class="hidden" style="margin-top:10px;">
+                  <div style="font-size:0.7rem;color:var(--fg-4);margin-bottom:4px;">Preview (first 20 rows)</div>
+                  <div style="overflow-x:auto;max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:4px;">
+                    <table id="bulk-map-preview" style="width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:0.68rem;"></table>
+                  </div>
+                </div>
+
+                <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
                   <button class="btn btn-secondary btn-sm" onclick="BulkScan.applyMapping()">Apply Mapping</button>
                   <button class="btn btn-ghost btn-sm" onclick="BulkScan.cancelMapping()">Cancel</button>
+                  <span style="font-size:0.68rem;color:var(--fg-4);">Invalid rows are skipped automatically.</span>
                 </div>
               </div>
 

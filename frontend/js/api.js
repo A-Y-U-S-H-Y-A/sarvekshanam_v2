@@ -240,8 +240,12 @@ const API = (() => {
         headers: { ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}) },
         body: formData
       });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error || 'Upload failed');
+      const data = await res.json().catch(err => {
+        console.error('API Error: upload response was not JSON:', err);
+        return { success: false, error: `Upload failed (HTTP ${res.status})` };
+      });
+      // /api/files returns a flat string error, unlike the nested envelope elsewhere.
+      if (!data.success) throw new Error(data.error?.message || data.error || 'Upload failed');
       return data.data;
     },
     download: async (entries, format = 'csv') => {

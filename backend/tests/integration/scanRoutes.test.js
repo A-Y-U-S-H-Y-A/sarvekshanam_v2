@@ -31,7 +31,7 @@ jest.mock('../../src/services/runnerService', () => {
 
 let app, testDb, token, apptId;
 
-async function register(username = 'alice', password = 'pass1234') {
+async function register(username = 'alice', password = 'Pass1234') {
   const res = await request(app).post('/auth/register').send({ username, password });
   return res.body.data.token;
 }

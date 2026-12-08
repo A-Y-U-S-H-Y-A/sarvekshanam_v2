@@ -1,0 +1,104 @@
+{
+  "id": "api-input-handling-check",
+  "name": "API Input Handling & Injection Review",
+  "description": "Sends bounded, benign marker payloads into a configured request parameter and looks for reflected script, SQL/NoSQL error text, template evaluation, path traversal, response-header injection and unhandled server errors. A clean target is reported as PASS with the same evidence trail.",
+  "category": "API",
+  "language": "python",
+  "entry": "scanner.py",
+  "requires_strict_approval": false,
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the application under test"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Path that accepts the parameter (default: site root)"
+    },
+    {
+      "name": "method",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "HTTP method for the probe: GET or POST (default: GET)"
+    },
+    {
+      "name": "param",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Parameter or form field to inject (default: q)"
+    },
+    {
+      "name": "body_format",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "POST body format: json or form (default: form)"
+    },
+    {
+      "name": "marker",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Benign marker used for the baseline request (default: probe-baseline)"
+    },
+    {
+      "name": "max_requests",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Hard request budget for the run (default 16)"
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.1)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 10)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    },
+    {
+      "name": "headers",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Static headers sent with every request, as JSON"
+    }
+  ],
+  "references": {
+    "owasp_api_top10_2023": [
+      "API8:2023",
+      "API10:2023"
+    ],
+    "asvs_4_0_3_l2": [
+      "5.3.4",
+      "5.3.7",
+      "12.3.1"
+    ],
+    "wstg_v42": [
+      "INPV-01",
+      "INPV-05",
+      "INPV-12"
+    ],
+    "cvss_v31": "High"
+  }
+}

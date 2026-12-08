@@ -50,10 +50,21 @@ class RemoteModule extends BaseModule {
     try {
       let args = [];
       for (const p of this._meta.parameters) {
-        if (params[p.name] !== undefined && params[p.name] !== null) {
-          args.push(String(params[p.name]));
-        } else {
+        const v = params[p.name];
+        const isFlag = p.flag === true;
+        // Boolean flags carry no value: --name enables, anything falsy omits it
+        const isOn = String(v).toLowerCase() === 'true' || String(v) === '1';
+        const isOff = !isOn && String(v).toLowerCase() === 'false';
+        if (v === undefined || v === null || v === '' || (isFlag && isOff)) {
+          if (isFlag) continue;
           args.push('');
+        } else if (isFlag) {
+          // Scanner flags use dashed long options (--warn-days, --wait-ms)
+          // while manifests keep underscore parameter keys.
+          args.push(`--${p.name.replace(/_/g, '-')}`);
+          if (!isOn) args.push(String(v));
+        } else {
+          args.push(String(v));
         }
       }
 

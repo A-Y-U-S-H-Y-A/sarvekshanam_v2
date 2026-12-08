@@ -1,0 +1,10 @@
+{
+  "id": "prssi-checker",
+  "name": "PRSSI Vulnerability Checker",
+  "description": "Detects Path-Relative StyleSheet Import (PRSSI) vulnerabilities. Crawls the target page for relative CSS imports, then cross-checks response headers and HTML base tags to confirm that no mitigations are in place before alerting.",
+  "entry": "scanner.py",
+  "parameters": [
+    { "name": "target", "required": true, "description": "Target URL to scan (e.g. https://example.com/path/page.html)" },
+    { "name": "depth", "required": false, "description": "Max crawl depth for following links (default: 1)" }
+  ]
+}

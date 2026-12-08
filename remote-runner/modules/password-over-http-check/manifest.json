@@ -1,0 +1,30 @@
+{
+  "id": "password-over-http-check",
+  "name": "Password Field Over Plain HTTP Check",
+  "description": "Detects login forms with a password field served over unencrypted HTTP, where credentials travel in cleartext, plus HTTP 401 Basic-auth challenges on the plain-HTTP entry point (merged from basic-auth-over-http-check). A form reachable only over HTTPS is reported as safe, since the HTTP entry point redirects.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL or host/path (e.g. https://example.com/login)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Per-request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

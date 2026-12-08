@@ -188,7 +188,20 @@ class ScanSessionService extends EventEmitter {
       const targetUri = typeof targetEntry === 'string' ? targetEntry : (targetEntry.target || targetEntry.uri);
       if (!targetUri) continue;
       
-      const targetParams = typeof targetEntry === 'string' ? params : { ...params, ...(targetEntry.params || {}) };
+      // session.params is keyed by moduleId ({ [moduleId]: { name: value } });
+      // per-row params arrive in the same shape, so merge module-by-module.
+      // A flat spread would hoist row values to the top level where nothing reads them.
+      let targetParams = params;
+      if (typeof targetEntry !== 'string' && targetEntry.params) {
+        targetParams = {};
+        for (const modId of moduleIds) {
+          const merged = { ...(params[modId] || {}), ...(targetEntry.params[modId] || {}) };
+          if (Object.keys(merged).length) targetParams[modId] = merged;
+        }
+        for (const [k, v] of Object.entries(targetEntry.params)) {
+          if (!moduleIds.includes(k)) targetParams[k] = { ...(params[k] || {}), ...v };
+        }
+      }
 
       const session = await this.create(userId, {
         name: name ? `${name} [${i + 1}/${targets.length}]` : undefined,

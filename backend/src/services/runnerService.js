@@ -252,11 +252,21 @@ class RunnerService {
   startPolling() {
     if (this._pollingStarted) return;
     this._pollingStarted = true;
-    setTimeout(() => this._pollAllRunners(), 2000);
+    // Track the bootstrap timer so stopPolling() can cancel it. An untracked
+    // timer fires after shutdown/tests and rejects against a torn-down DB.
+    this._allRunnersTimer = setTimeout(() => {
+      Promise.resolve(this._pollAllRunners()).catch(err => {
+        if (this._pollingStarted) console.error('[RunnerService] Poll all runners failed:', err.message);
+      });
+    }, 2000);
   }
 
   stopPolling() {
     this._pollingStarted = false;
+    if (this._allRunnersTimer) {
+      clearTimeout(this._allRunnersTimer);
+      this._allRunnersTimer = null;
+    }
     for (const timer of this.runnerTimers.values()) {
       clearTimeout(timer);
     }

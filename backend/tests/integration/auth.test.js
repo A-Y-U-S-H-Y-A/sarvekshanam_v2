@@ -42,7 +42,7 @@ describe('Auth routes', () => {
     it('registers a new user and returns token', async () => {
       const res = await request(app)
         .post('/auth/register')
-        .send({ username: 'alice', password: 'password123' });
+        .send({ username: 'alice', password: 'Password123' });
       expect(res.status).toBe(201);
       expect(res.body.success).toBe(true);
       expect(res.body.data.token).toBeDefined();
@@ -55,29 +55,40 @@ describe('Auth routes', () => {
     });
 
     it('rejects short username', async () => {
-      const res = await request(app).post('/auth/register').send({ username: 'ab', password: 'password123' });
+      const res = await request(app).post('/auth/register').send({ username: 'ab', password: 'Password123' });
       expect(res.status).toBe(400);
     });
 
     it('rejects short password', async () => {
-      const res = await request(app).post('/auth/register').send({ username: 'alice', password: '123' });
+      // Uppercase + digit present so only the length rule can reject this
+      const res = await request(app).post('/auth/register').send({ username: 'alice', password: 'Abc1' });
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects password without an uppercase letter', async () => {
+      const res = await request(app).post('/auth/register').send({ username: 'alice', password: 'password123' });
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects password without a number', async () => {
+      const res = await request(app).post('/auth/register').send({ username: 'alice', password: 'PasswordAbc' });
       expect(res.status).toBe(400);
     });
 
     it('rejects duplicate usernames', async () => {
-      await request(app).post('/auth/register').send({ username: 'alice', password: 'password123' });
-      const res = await request(app).post('/auth/register').send({ username: 'alice', password: 'password123' });
+      await request(app).post('/auth/register').send({ username: 'alice', password: 'Password123' });
+      const res = await request(app).post('/auth/register').send({ username: 'alice', password: 'Password123' });
       expect(res.status).toBe(409);
     });
   });
 
   describe('POST /auth/login', () => {
     beforeEach(async () => {
-      await request(app).post('/auth/register').send({ username: 'alice', password: 'password123' });
+      await request(app).post('/auth/register').send({ username: 'alice', password: 'Password123' });
     });
 
     it('returns token with valid credentials', async () => {
-      const res = await request(app).post('/auth/login').send({ username: 'alice', password: 'password123' });
+      const res = await request(app).post('/auth/login').send({ username: 'alice', password: 'Password123' });
       expect(res.status).toBe(200);
       expect(res.body.data.token).toBeDefined();
     });
@@ -88,14 +99,14 @@ describe('Auth routes', () => {
     });
 
     it('rejects unknown user', async () => {
-      const res = await request(app).post('/auth/login').send({ username: 'nobody', password: 'password123' });
+      const res = await request(app).post('/auth/login').send({ username: 'nobody', password: 'Password123' });
       expect(res.status).toBe(401);
     });
   });
 
   describe('GET /auth/me', () => {
     it('returns user for valid token', async () => {
-      const reg = await request(app).post('/auth/register').send({ username: 'alice', password: 'password123' });
+      const reg = await request(app).post('/auth/register').send({ username: 'alice', password: 'Password123' });
       const token = reg.body.data.token;
 
       const res = await request(app).get('/auth/me').set('Authorization', `Bearer ${token}`);

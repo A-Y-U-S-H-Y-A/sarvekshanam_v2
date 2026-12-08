@@ -1,0 +1,30 @@
+{
+  "id": "cookie-security-check",
+  "name": "Cookie Security Flags Check",
+  "description": "Merged from cookie-httponly-check + cookie-secure-check. Detects cookies issued without the HttpOnly and Secure attributes, including session-cookie variants, which expose session tokens to client-side script theft and cleartext transmission. Matches attribute names as standalone tokens so cookie values containing the words are not misread.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL (e.g. https://example.com)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

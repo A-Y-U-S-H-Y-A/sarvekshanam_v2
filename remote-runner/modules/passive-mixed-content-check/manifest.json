@@ -1,0 +1,30 @@
+{
+  "id": "passive-mixed-content-check",
+  "name": "Passive Mixed Content Check",
+  "description": "HTTPS page references http:// subresources (img/script/link/iframe/src/href). Read-only: one GET, regex over src=/href= attributes with w3.org namespace allowlist.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Target URL (https://...)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "web-exposure-check",
+  "name": "Common Web Exposure Check",
+  "description": "Merged from directory-listing-check, git-exposure-check, prometheus-metrics-check. Five read-only GETs: 'Index of /' style open directory listings, /.git/HEAD and /.git/config exposure, and unauthenticated Prometheus exposition at /metrics. One module, three independent sub-verdicts.",
+  "category": "Web",
+  "language": "python",
+  "entry": "scanner.py",
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL (e.g. https://example.com/)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 15)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    }
+  ]
+}

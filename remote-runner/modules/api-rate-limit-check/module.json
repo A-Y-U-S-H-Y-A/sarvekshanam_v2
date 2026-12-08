@@ -1,0 +1,137 @@
+{
+  "id": "api-rate-limit-check",
+  "name": "API Rate-Limit Review",
+  "description": "Sends a short bounded burst at one endpoint and checks for HTTP 429, Retry-After, a RateLimit-* header family, and whether throttling is applied consistently after the first refusal. The burst only runs when --acknowledge-rate-test is passed.",
+  "category": "API",
+  "language": "python",
+  "entry": "scanner.py",
+  "requires_strict_approval": true,
+  "parameters": [
+    {
+      "name": "target",
+      "type": "string",
+      "required": true,
+      "description": "Base URL of the application under test"
+    },
+    {
+      "name": "headers",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Static headers sent with every request, as JSON, e.g. {\"X-Api-Key\":\"...\"}"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "required": true,
+      "flag": true,
+      "description": "Endpoint to burst, e.g. /auth/token"
+    },
+    {
+      "name": "method",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "HTTP method (default: POST)"
+    },
+    {
+      "name": "body",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Request body sent on every attempt (default: {})"
+    },
+    {
+      "name": "form",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Send the body as application/x-www-form-urlencoded instead of JSON"
+    },
+    {
+      "name": "requests",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Number of requests in the burst (3-30, default 12)"
+    },
+    {
+      "name": "burst_delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.05)"
+    },
+    {
+      "name": "auth_sensitive",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Treat a missing throttle as High rather than Medium (default true)"
+    },
+    {
+      "name": "acknowledge_rate_test",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Confirm the bounded burst may be sent"
+    },
+    {
+      "name": "max_requests",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Hard request budget for the run (default 25)"
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "required": false,
+      "flag": true,
+      "description": "Seconds between requests (default 0.1)"
+    },
+    {
+      "name": "timeout",
+      "type": "integer",
+      "required": false,
+      "flag": true,
+      "description": "Request timeout in seconds (default 10)"
+    },
+    {
+      "name": "insecure",
+      "type": "boolean",
+      "required": false,
+      "flag": true,
+      "description": "Skip TLS certificate verification"
+    },
+    {
+      "name": "session_cookie",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Session cookie name attached to each burst request (default: session)"
+    },
+    {
+      "name": "session_value",
+      "type": "string",
+      "required": false,
+      "flag": true,
+      "description": "Session cookie value attached to each burst request"
+    }
+  ],
+  "references": {
+    "owasp_api_top10_2023": [
+      "API4:2023",
+      "API6:2023"
+    ],
+    "asvs_4_0_3_l2": [
+      "2.2.1",
+      "11.1.1"
+    ],
+    "wstg_v42": [
+      "ATHN-03",
+      "BUSL-05"
+    ],
+    "cvss_v31": "High"
+  }
+}

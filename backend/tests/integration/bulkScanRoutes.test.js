@@ -23,7 +23,7 @@ beforeEach(async () => {
   _resetScanSessionService();
   _resetCommandService();
   app = createApp();
-  const res = await request(app).post('/auth/register').send({ username: 'alice', password: 'pass1234' });
+  const res = await request(app).post('/auth/register').send({ username: 'alice', password: 'Pass1234' });
   token = res.body.data.token;
 
   const mockUser = await testDb.User.create({ id: 'mock-user-1', username: 'appt-owner', password_hash: 'hash' });
@@ -37,6 +37,9 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  // createApp() starts the runner poll timer; cancel it so it cannot fire
+  // against the next test's freshly synced (still empty) database.
+  require('../../src/services/runnerService').getRunnerService().stopPolling();
   // No need to close the Sequelize connection between tests.
   // sync({ force: true }) in beforeEach resets all data.
 });

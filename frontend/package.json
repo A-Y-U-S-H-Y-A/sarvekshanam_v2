@@ -23,6 +23,16 @@
   },
   "jest": {
     "testEnvironment": "jsdom",
-    "setupFiles": ["<rootDir>/tests/setup.js"]
+    "setupFiles": [
+      "<rootDir>/tests/setup.js"
+    ]
+  },
+  "overrides": {
+    "minimatch": "^11.0.12",
+    "glob": "^14.0.9",
+    "serve-handler": {
+      "minimatch": "3.1.5"
+    },
+    "jsdom": "^31.0.1"
   }
 }

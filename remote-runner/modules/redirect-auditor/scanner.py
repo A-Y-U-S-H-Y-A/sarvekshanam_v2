@@ -127,7 +127,7 @@ def run_scan(target_endpoint: str, method: str, custom_headers: Dict[str, str]):
         "https:attacker.com",
         "javascript:alert(1)",
         "https://example.com@attacker.com",
-        "\/attacker.com"
+        r"\/attacker.com"
     ]
     
     try:

@@ -46,17 +46,18 @@
     "sqlite-vec": "^0.1.9",
     "sqlite3": "^6.0.1",
     "swagger-ui-express": "^5.0.1",
-    "write-excel-file": "^4.1.1",
+    "write-excel-file": "4.1.1",
     "ws": "^8.22.0"
   },
   "overrides": {
     "uuid": "^11.1.1",
     "test-exclude": "^8.0.0",
-    "glob": "^13.0.0",
-    "tar": "^7.5.21",
+    "glob": "^14.0.9",
+    "tar": "^8.1.6",
     "undici": "^6.26.1",
     "js-yaml": "^5.4.3",
-    "brace-expansion": "^5.0.9"
+    "brace-expansion": "^5.0.9",
+    "minimatch": "^11.0.12"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
